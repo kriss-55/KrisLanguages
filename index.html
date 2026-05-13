@@ -121,7 +121,6 @@
       const [name, setName] = useState('');
       const handleSubmit = (e) => {
         e.preventDefault();
-        // Sprawdzenie hasła
         const passwordInput = e.target.querySelector('input[type="password"]').value;
         const correctPassword = "haslo123";
         
@@ -200,7 +199,7 @@
           React.createElement('h2', { className: "text-2xl font-bold mb-4" }, "🧠 AI Mentor"),
           React.createElement(motion.div, { key: step, initial: { opacity: 0, x: 10 }, animate: { opacity: 1, x: 0 }, className: "bg-gray-100 dark:bg-gray-700 rounded-2xl p-5 mb-4" },
             React.createElement('p', { className: "text-lg mb-3", style: { color: '#000000' } }, current.q),
-            current.type === 'text' && React.createElement('input', { value: answers.name, onChange: e => updateAnswer(e.target.value), className: "w-full p-3 border rounded-xl", placeholder: "Twoje imię" }),
+            current.type === 'text' && React.createElement('input', { value: answers.name, onChange: e => updateAnswer(e.target.value), className: "w-full p-3 border rounded-xl", placeholder: "Twoje imię", style: { color: '#000000' } }),
             current.type === 'options' && React.createElement('div', { className: "flex flex-wrap gap-3" }, current.options.map(opt =>
               React.createElement('button', { key: opt, onClick: () => updateAnswer(opt), className: `px-4 py-2 rounded-full border ${answers[current.field] === opt ? 'bg-blue-600 text-white' : 'border-gray-300'}` }, opt)
             )),
