@@ -39,7 +39,7 @@
   
   <script>
     const { useState, useEffect } = React;
-    const { motion, AnimatePresence } = Motion;
+    const { motion } = Motion;
 
     const vocabData = {
       English: [
@@ -119,13 +119,14 @@
       const [isLogin, setIsLogin] = useState(true);
       const [email, setEmail] = useState('');
       const [name, setName] = useState('');
+      const [password, setPassword] = useState('');
+      const correctPassword = "haslo123";
+      
       const handleSubmit = (e) => {
         e.preventDefault();
-        const passwordInput = e.target.querySelector('input[type="password"]').value;
-        const correctPassword = "haslo123";
         
-        if (passwordInput !== correctPassword) {
-          alert("❌ Nieprawidłowe hasło! Spróbuj ponownie.");
+        if (password !== correctPassword) {
+          alert("❌ Nieprawidłowe hasło! Spróbuj ponownie. Hasło to: haslo123");
           return;
         }
         
@@ -133,13 +134,14 @@
         setUserData(user);
         setView('onboarding');
       };
+      
       return React.createElement('div', { className: "min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-900 dark:to-gray-800" },
         React.createElement(motion.div, { initial: { scale: 0.95, opacity: 0 }, animate: { scale: 1, opacity: 1 }, className: "bg-white dark:bg-gray-800 rounded-3xl shadow-xl w-full max-w-md p-8" },
           React.createElement('h2', { className: "text-3xl font-bold text-center mb-6", style: { color: '#000000' } }, isLogin ? "Witaj ponownie" : "Utwórz konto"),
           React.createElement('form', { onSubmit: handleSubmit, className: "space-y-4" },
             !isLogin && React.createElement('input', { type: "text", placeholder: "Imię", value: name, onChange: e => setName(e.target.value), className: "w-full p-3 border rounded-xl", required: true, style: { color: '#000000' } }),
             React.createElement('input', { type: "email", placeholder: "Email", value: email, onChange: e => setEmail(e.target.value), className: "w-full p-3 border rounded-xl", required: true, style: { color: '#000000' } }),
-            React.createElement('input', { type: "password", placeholder: "Hasło", className: "w-full p-3 border rounded-xl", required: true, style: { color: '#000000' } }),
+            React.createElement('input', { type: "password", placeholder: "Hasło", value: password, onChange: e => setPassword(e.target.value), className: "w-full p-3 border rounded-xl", required: true, style: { color: '#000000' } }),
             React.createElement('button', { type: "submit", className: "w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-xl font-semibold" }, isLogin ? "Zaloguj się" : "Zarejestruj się")
           ),
           React.createElement('p', { className: "text-center mt-4 text-sm", style: { color: '#000000' } }, isLogin ? "Nie masz konta?" : "Masz konto?",
@@ -156,11 +158,12 @@
         { q: "Jak mam cię nazywać?", field: "name", type: "text" },
         { q: "Jakiego języka chcesz się uczyć?", field: "language", type: "options", options: ["Angielski", "Rosyjski", "Hiszpański"] },
         { q: "Jaki jest twój poziom?", field: "level", type: "options", options: ["Początkujący A1-A2", "Średni B1", "Średniozaawansowany B2", "Zaawansowany C1-C2"] },
-        { q: "Co chcesz poprawić?", field: "goals", type: "multicheck", options: ["Rozmawianie", "Pisanie", "Czytanie", "Wymowa", "Gramatyka", "Słówka"] },
+        { q: "Co chcesz poprawić? (wybierz przynajmniej jedno)", field: "goals", type: "multicheck", options: ["Rozmawianie", "Pisanie", "Czytanie", "Wymowa", "Gramatyka", "Słówka"] },
         { q: "Styl rozmowy?", field: "style", type: "options", options: ["Luźny", "Przyjazny", "Formalny", "Motywujący"] },
         { q: "Ile minut dziennie?", field: "minutes", type: "options", options: ["5 min", "10 min", "20 min", "30 min"] }
       ];
       const current = questions[step];
+      
       const updateAnswer = (val) => {
         if (current.field === 'goals') {
           let newGoals = [...answers.goals];
@@ -169,22 +172,23 @@
           setAnswers({ ...answers, goals: newGoals });
         } else setAnswers({ ...answers, [current.field]: val });
       };
+      
       const nextStep = () => {
         const currentField = questions[step].field;
         let isValid = false;
         
         if (currentField === 'goals') {
           isValid = answers.goals.length > 0;
+          if (!isValid) alert("❌ Wybierz przynajmniej jedną opcję!");
         } else if (currentField === 'name') {
           isValid = answers.name && answers.name.trim() !== '';
+          if (!isValid) alert("❌ Wpisz swoje imię!");
         } else {
           isValid = answers[currentField] && answers[currentField] !== '';
+          if (!isValid) alert("❌ Wybierz opcję!");
         }
         
-        if (!isValid) {
-          alert("❌ Proszę odpowiedzieć na pytanie przed przejściem dalej!");
-          return;
-        }
+        if (!isValid) return;
         
         if (step < questions.length - 1) {
           setStep(step + 1);
@@ -194,12 +198,19 @@
           setView('dashboard');
         }
       };
+      
       return React.createElement('div', { className: "min-h-screen bg-gradient-to-b from-blue-50 to-white dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4" },
         React.createElement('div', { className: "max-w-2xl w-full bg-white dark:bg-gray-800 rounded-3xl shadow-2xl p-6" },
           React.createElement('h2', { className: "text-2xl font-bold mb-4" }, "🧠 AI Mentor"),
           React.createElement(motion.div, { key: step, initial: { opacity: 0, x: 10 }, animate: { opacity: 1, x: 0 }, className: "bg-gray-100 dark:bg-gray-700 rounded-2xl p-5 mb-4" },
             React.createElement('p', { className: "text-lg mb-3", style: { color: '#000000' } }, current.q),
-            current.type === 'text' && React.createElement('input', { value: answers.name, onChange: e => updateAnswer(e.target.value), className: "w-full p-3 border rounded-xl", placeholder: "Twoje imię", style: { color: '#000000' } }),
+            current.type === 'text' && React.createElement('input', { 
+              value: answers.name, 
+              onChange: e => updateAnswer(e.target.value), 
+              className: "w-full p-3 border rounded-xl", 
+              placeholder: "Twoje imię",
+              style: { color: '#000000' }
+            }),
             current.type === 'options' && React.createElement('div', { className: "flex flex-wrap gap-3" }, current.options.map(opt =>
               React.createElement('button', { key: opt, onClick: () => updateAnswer(opt), className: `px-4 py-2 rounded-full border ${answers[current.field] === opt ? 'bg-blue-600 text-white' : 'border-gray-300'}` }, opt)
             )),
@@ -219,7 +230,7 @@
       const sendMessage = () => {
         if (!chatMsg.trim()) return;
         setChatHistory(prev => [...prev, { role: 'user', content: chatMsg }]);
-        setTimeout(() => setChatHistory(prev => [...prev, { role: 'ai', content: `Świetnie! "Perfect! Twoja odpowiedź jest poprawna. Czy chcesz nauczyć się więcej słówek?"` }]), 500);
+        setTimeout(() => setChatHistory(prev => [...prev, { role: 'ai', content: `Świetnie! Twoja odpowiedź jest poprawna. Czy chcesz nauczyć się więcej słówek?` }]), 500);
         setChatMsg('');
       };
       const currentVocab = vocab[user.preferences?.language] || vocab.English;
