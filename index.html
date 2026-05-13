@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>LinguaFlow - Nauka języków z AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { 'sans': ['Inter', 'system-ui', 'sans-serif'] },
+          borderRadius: { 'xl': '1rem', '2xl': '1.5rem', '3xl': '2rem' },
+          animation: { 'fade-in': 'fadeIn 0.5s ease-out', 'slide-up': 'slideUp 0.4s ease-out' },
+          keyframes: {
+            fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+            slideUp: { '0%': { opacity: '0', transform: 'translateY(20px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } }
+          }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #f9fafb; }
+    .dark body { background: #111827; }
+    .gradient-text { background: linear-gradient(135deg, #3B82F6, #A855F7); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    * { transition: background-color 0.3s ease, border-color 0.2s ease; }
+  </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+  <div id="root"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.development.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.development.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/framer-motion@10.16.4/dist/framer-motion.js"></script>
+  
+  <script>
+    // Użyjemy czystego React bez modułów ES (prostsze i działa wszędzie)
+    const { useState, useEffect } = React;
+    const { motion, AnimatePresence } = Motion; // Framer Motion
+
+    // ---------- DANE ----------
+    const vocabData = {
+      English: [
+        { id: 1, word: "Hello", translation: "Cześć", example: "Hello, how are you?", category: "Podstawowe zwroty" },
+        { id: 2, word: "Apple", translation: "Jabłko", example: "I eat an apple", category: "Jedzenie" },
+        { id: 3, word: "Travel", translation: "Podróżować", example: "I love to travel", category: "Podróże" },
+        { id: 4, word: "Family", translation: "Rodzina", example: "My family is big", category: "Rodzina" },
+        { id: 5, word: "Happy", translation: "Szczęśliwy", example: "I am happy", category: "Emocje" },
+        { id: 6, word: "Blue", translation: "Niebieski", example: "The sky is blue", category: "Kolory" }
+      ],
+      Spanish: [
+        { id: 1, word: "Hola", translation: "Cześć", example: "Hola, ¿cómo estás?", category: "Podstawowe zwroty" },
+        { id: 2, word: "Comida", translation: "Jedzenie", example: "Me gusta la comida", category: "Jedzenie" }
+      ],
+      Russian: [
+        { id: 1, word: "Привет", translation: "Cześć", example: "Привет, как дела?", category: "Podstawowe zwroty" }
+      ]
+    };
+
+    // ---------- KOMPONENTY ----------
+    const LandingPage = ({ setView, setShowAuth }) => {
+      const [darkMode, setDarkMode] = useState(false);
+      useEffect(() => {
+        const isDark = localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        setDarkMode(isDark);
+        if (isDark) document.documentElement.classList.add('dark');
+        else document.documentElement.classList.remove('dark');
+      }, []);
+      const toggleDark = () => {
+        if (darkMode) {
+          document.documentElement.classList.remove('dark');
+          localStorage.theme = 'light';
+          setDarkMode(false);
+        } else {
+          document.documentElement.classList.add('dark');
+          localStorage.theme = 'dark';
+          setDarkMode(true);
+        }
+      };
+      return React.createElement('div', { className: "min-h-screen" },
+        React.createElement('nav', { className: "flex justify-between items-center p-6 max-w-7xl mx-auto" },
+          React.createElement('h1', { className: "text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent" }, "LinguaFlow"),
+          React.createElement('div', { className: "flex gap-4 items-center" },
+            React.createElement('button', { onClick: toggleDark, className: "p-2 rounded-full bg-gray-200 dark:bg-gray-800" }, React.createElement('i', { className: `fas ${darkMode ? 'fa-sun' : 'fa-moon'}` })),
+            React.createElement('button', { onClick: () => { setShowAuth(true); setView('auth'); }, className: "px-5 py-2 rounded-full border border-gray-300 dark:border-gray-700 hover:bg-gray-100" }, "Zaloguj się"),
+            React.createElement('button', { onClick: () => { setShowAuth(true); setView('auth'); }, className: "px-5 py-2 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-md" }, "Rozpocznij za darmo")
+          )
+        ),
+        React.createElement('section', { className: "max-w-7xl mx-auto px-6 py-16 md:py-24 text-center" },
+          React.createElement(motion.div, { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6 } },
+            React.createElement('h1', { className: "text-5xl md:text-7xl font-bold leading-tight" }, "Ucz się języków z ", React.createElement('span', { className: "gradient-text" }, "AI"), " każdego dnia"),
+            React.createElement('p', { className: "text-xl text-gray-600 dark:text-gray-300 mt-6 max-w-2xl mx-auto" }, "Inteligentny chatbot, fiszki i spersonalizowany plan — wszystko w jednym miejscu."),
+            React.createElement('div', { className: "flex gap-4 justify-center mt-8" },
+              React.createElement('button', { onClick: () => { setShowAuth(true); setView('auth'); }, className: "px-8 py-3 rounded-full bg-black dark:bg-white text-white dark:text-black font-medium shadow-lg" }, "Rozpocznij naukę")
+            )
+          ),
+          React.createElement('div', { className: "grid md:grid-cols-3 gap-8 mt-20" },
+            [{ icon: "fa-comment-dots", title: "Rozmawiaj z AI", desc: "Naturalne konwersacje" },
+             { icon: "fa-chart-line", title: "Postępy", desc: "Statystyki i streak" },
+             { icon: "fa-language", title: "Fiszki", desc: "Słownictwo i quizy" }].map((item, i) =>
+              React.createElement(motion.div, { key: i, whileHover: { y: -8 }, className: "bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm text-center" },
+                React.createElement('i', { className: `fas ${item.icon} text-4xl text-blue-500 mb-4` }),
+                React.createElement('h3', { className: "text-xl font-semibold" }, item.title),
+                React.createElement('p', { className: "text-gray-500 dark:text-gray-400" }, item.desc)
+              )
+            )
+          )
+        ),
+        React.createElement('footer', { className: "border-t border-gray-200 dark:border-gray-800 py-12 px-6 text-center" },
+          React.createElement('div', { className: "max-w-7xl mx-auto" },
+            React.createElement('p', { className: "text-sm text-gray-500" }, "© 2024 LinguaFlow - AI Language Learning")
+          )
+        )
+      );
+    };
+
+    const AuthScreen = ({ setView, setUserData }) => {
+      const [isLogin, setIsLogin] = useState(true);
+  const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const user = { email: email || 'demo@linguaflow.com', name: name || 'Użytkownik', uid: '123', preferences: null };
+    setUserData(user);
+    setView('onboarding');
+  };
+  return React.createElement('div', { className: "min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-900 dark:to-gray-800" },
+    React.createElement(motion.div, { initial: { scale: 0.95, opacity: 0 }, animate: { scale: 1, opacity: 1 }, className: "bg-white dark:bg-gray-800 rounded-3xl shadow-xl w-full max-w-md p-8" },
+      React.createElement('h2', { className: "text-3xl font-bold text-center mb-6", style: { color: '#000000' } }, isLogin ? "Witaj ponownie" : "Utwórz konto"),
+      React.createElement('form', { onSubmit: handleSubmit, className: "space-y-4" },
+        !isLogin && React.createElement('input', { type: "text", placeholder: "Imię", value: name, onChange: e => setName(e.target.value), className: "w-full p-3 border rounded-xl", required: true, style: { color: '#000000' } }),
+        React.createElement('input', { type: "email", placeholder: "Email", value: email, onChange: e => setEmail(e.target.value), className: "w-full p-3 border rounded-xl", required: true, style: { color: '#000000' } }),
+        React.createElement('input', { type: "password", placeholder: "Hasło", className: "w-full p-3 border rounded-xl", required: true, style: { color: '#000000' } }),
+        React.createElement('button', { type: "submit", className: "w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-xl font-semibold" }, isLogin ? "Zaloguj się" : "Zarejestruj się")
+      ),
+      React.createElement('p', { className: "text-center mt-4 text-sm", style: { color: '#000000' } }, isLogin ? "Nie masz konta?" : "Masz konto?",
+        React.createElement('button', { onClick: () => setIsLogin(!isLogin), className: "text-blue-600 ml-1" }, isLogin ? "Zarejestruj się" : "Zaloguj się")
+      )
+    )
+  );
+}; 
+
+    const OnboardingChat = ({ user, setUserData, setView }) => {
+      const [step, setStep] = useState(0);
+      const [answers, setAnswers] = useState({ name: user.name || '', language: 'Angielski', level: '', goals: [], style: '', minutes: '' });
+      const questions = [
+        { q: "Jak mam cię nazywać?", field: "name", type: "text" },
+        { q: "Jakiego języka chcesz się uczyć?", field: "language", type: "options", options: ["Angielski", "Rosyjski", "Hiszpański"] },
+        { q: "Jaki jest twój poziom?", field: "level", type: "options", options: ["Początkujący A1-A2", "Średni B1", "Średniozaawansowany B2", "Zaawansowany C1-C2"] },
+        { q: "Co chcesz poprawić?", field: "goals", type: "multicheck", options: ["Rozmawianie", "Pisanie", "Czytanie", "Wymowa", "Gramatyka", "Słówka"] },
+        { q: "Styl rozmowy?", field: "style", type: "options", options: ["Luźny", "Przyjazny", "Formalny", "Motywujący"] },
+        { q: "Ile minut dziennie?", field: "minutes", type: "options", options: ["5 min", "10 min", "20 min", "30 min"] }
+      ];
+      const current = questions[step];
+      const updateAnswer = (val) => {
+        if (current.field === 'goals') {
+          let newGoals = [...answers.goals];
+          if (newGoals.includes(val)) newGoals = newGoals.filter(g => g !== val);
+          else newGoals.push(val);
+          setAnswers({ ...answers, goals: newGoals });
+        } else setAnswers({ ...answers, [current.field]: val });
+      };
+      const nextStep = () => {
+        if (step < questions.length - 1) setStep(step + 1);
+        else {
+          const finalUser = { ...user, preferences: answers };
+          setUserData(finalUser);
+          setView('dashboard');
+        }
+      };
+      return React.createElement('div', { className: "min-h-screen bg-gradient-to-b from-blue-50 to-white dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4" },
+        React.createElement('div', { className: "max-w-2xl w-full bg-white dark:bg-gray-800 rounded-3xl shadow-2xl p-6" },
+          React.createElement('h2', { className: "text-2xl font-bold mb-4" }, "🧠 AI Mentor"),
+          React.createElement(motion.div, { key: step, initial: { opacity: 0, x: 10 }, animate: { opacity: 1, x: 0 }, className: "bg-gray-100 dark:bg-gray-700 rounded-2xl p-5 mb-4" },
+            React.createElement('p', { className: "text-lg mb-3" }, current.q),
+            current.type === 'text' && React.createElement('input', { value: answers.name, onChange: e => updateAnswer(e.target.value), className: "w-full p-3 border rounded-xl", placeholder: "Twoje imię" }),
+            current.type === 'options' && React.createElement('div', { className: "flex flex-wrap gap-3" }, current.options.map(opt =>
+              React.createElement('button', { key: opt, onClick: () => updateAnswer(opt), className: `px-4 py-2 rounded-full border ${answers[current.field] === opt ? 'bg-blue-600 text-white' : 'border-gray-300'}` }, opt)
+            )),
+            current.type === 'multicheck' && React.createElement('div', { className: "flex flex-wrap gap-3" }, current.options.map(opt =>
+              React.createElement('button', { key: opt, onClick: () => updateAnswer(opt), className: `px-4 py-2 rounded-full border ${answers.goals.includes(opt) ? 'bg-purple-600 text-white' : 'border-gray-300'}` }, opt)
+            ))
+          ),
+          React.createElement('button', { onClick: nextStep, className: "w-full bg-blue-600 py-3 rounded-xl text-white font-semibold" }, step === questions.length - 1 ? "Rozpocznij naukę" : "Dalej")
+        )
+      );
+    };
+
+    const Dashboard = ({ user, vocab }) => {
+      const [activeTab, setActiveTab] = useState('dashboard');
+      const [chatMsg, setChatMsg] = useState('');
+      const [chatHistory, setChatHistory] = useState([{ role: 'ai', content: `Cześć! Jestem Twoim AI nauczycielem. Zadawaj pytania po ${user.preferences?.language || 'angielsku'}!` }]);
+      const sendMessage = () => {
+        if (!chatMsg.trim()) return;
+        setChatHistory(prev => [...prev, { role: 'user', content: chatMsg }]);
+        setTimeout(() => setChatHistory(prev => [...prev, { role: 'ai', content: `Świetnie! "Perfect! Twoja odpowiedź jest poprawna. Czy chcesz nauczyć się więcej słówek?"` }]), 500);
+        setChatMsg('');
+      };
+      const currentVocab = vocab[user.preferences?.language] || vocab.English;
+      return React.createElement('div', { className: "min-h-screen bg-gray-50 dark:bg-gray-900 flex" },
+        React.createElement('aside', { className: "w-64 bg-white dark:bg-gray-800 p-6 border-r" },
+          React.createElement('h2', { className: "text-2xl font-bold gradient-text" }, "LinguaFlow"),
+          React.createElement('nav', { className: "mt-8 space-y-3" },
+            ['dashboard', 'słówka', 'chat'].map(tab =>
+              React.createElement('button', { key: tab, onClick: () => setActiveTab(tab), className: `flex items-center gap-3 w-full p-3 rounded-xl ${activeTab === tab ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600' : ''}` },
+                React.createElement('i', { className: `fas ${tab === 'dashboard' ? 'fa-home' : tab === 'słówka' ? 'fa-layer-group' : 'fa-comment'}` }),
+                tab.charAt(0).toUpperCase() + tab.slice(1)
+              )
+            )
+          )
+        ),
+        React.createElement('main', { className: "flex-1 p-6" },
+          activeTab === 'dashboard' && React.createElement('div', { className: "grid md:grid-cols-2 gap-6" },
+            React.createElement('div', { className: "bg-white dark:bg-gray-800 rounded-2xl p-6" }, React.createElement('h3', { className: "font-semibold" }, "📅 Dzisiejsza lekcja"), React.createElement('p', { className: "text-3xl font-bold mt-2" }, "10 nowych słów")),
+            React.createElement('div', { className: "bg-white dark:bg-gray-800 rounded-2xl p-6" }, React.createElement('h3', { className: "font-semibold" }, "🔥 Daily streak"), React.createElement('p', { className: "text-4xl font-bold" }, "7 dni")),
+            React.createElement('div', { className: "bg-white dark:bg-gray-800 rounded-2xl p-6" }, React.createElement('h3', null, "Poznane słówka: 48")),
+            React.createElement('div', { className: "bg-white dark:bg-gray-800 rounded-2xl p-6" }, React.createElement('h3', null, "AI poleca codzienną rozmowę"), React.createElement('button', { onClick: () => setActiveTab('chat'), className: "mt-3 text-blue-600" }, "Rozpocznij →"))
+          ),
+          activeTab === 'słówka' && React.createElement('div', null,
+            React.createElement('h2', { className: "text-2xl font-bold mb-4" }, `📚 Fiszki · ${user.preferences?.language || 'Angielski'}`),
+            React.createElement('div', { className: "grid md:grid-cols-2 gap-4" }, currentVocab.map(word =>
+              React.createElement('div', { key: word.id, className: "bg-white dark:bg-gray-800 p-4 rounded-2xl flex justify-between items-center" },
+                React.createElement('div', null, React.createElement('p', { className: "font-bold" }, word.word), React.createElement('p', { className: "text-sm text-gray-500" }, word.translation), React.createElement('p', { className: "text-xs italic" }, word.example)),
+                React.createElement('button', { className: "text-blue-500" }, React.createElement('i', { className: "fas fa-volume-up" }))
+              )
+            ))
+          ),
+          activeTab === 'chat' && React.createElement('div', { className: "bg-white dark:bg-gray-800 rounded-2xl flex flex-col h-[70vh]" },
+            React.createElement('div', { className: "flex-1 overflow-y-auto p-4 space-y-3" }, chatHistory.map((msg, i) =>
+              React.createElement('div', { key: i, className: `flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}` },
+                React.createElement('div', { className: `max-w-xs p-3 rounded-2xl ${msg.role === 'user' ? 'bg-blue-600 text-white rounded-br-none' : 'bg-gray-200 dark:bg-gray-700 rounded-bl-none'}` }, msg.content)
+              )
+            )),
+            React.createElement('div', { className: "border-t p-4 flex gap-2" },
+              React.createElement('input', { value: chatMsg, onChange: e => setChatMsg(e.target.value), onKeyPress: e => e.key === 'Enter' && sendMessage(), className: "flex-1 p-3 border rounded-xl", placeholder: "Napisz coś po angielsku..." }),
+              React.createElement('button', { onClick: sendMessage, className: "bg-blue-600 px-6 rounded-xl text-white" }, "Wyślij")
+            )
+          )
+        )
+      );
+    };
+
+    // Główny komponent aplikacji
+    const App = () => {
+      const [view, setView] = useState('landing');
+      const [user, setUser] = useState(null);
+      const [showAuth, setShowAuth] = useState(false);
+
+      if (view === 'landing') return React.createElement(LandingPage, { setView, setShowAuth });
+      if (view === 'auth') return React.createElement(AuthScreen, { setView, setUserData: (u) => { setUser(u); setView('onboarding'); } });
+      if (view === 'onboarding') return React.createElement(OnboardingChat, { user, setUserData: setUser, setView });
+      if (view === 'dashboard') return React.createElement(Dashboard, { user, vocab: vocabData });
+      return React.createElement('div', null, "Loading...");
+    };
+
+    // Renderowanie
+    ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+  </script>
+</body>
+</html>
+</html>
